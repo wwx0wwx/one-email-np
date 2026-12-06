@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ row.subject or '(无主题)' }} · {{ cfg.site_title }}{% endblock %}
+{% block content %}
+<article class="mail">
+  <p class="crumbs"><a href="{{ back }}">← 返回</a> · <a href="{{ base_url }}/raw">下载原始邮件</a></p>
+  <table class="head">
+    <tr><th>发件人</th><td>{% if meta.from_name %}<strong>{{ meta.from_name }}</strong> {% endif %}<span class="addr-text">{{ meta.from_addr }}</span></td></tr>
+    <tr><th>收件人</th><td>{{ meta.to_display or address }}</td></tr>
+    <tr><th>时间</th><td>{{ row.received_at|fmt_time }}</td></tr>
+    <tr><th>主题</th><td>{{ row.subject or '(无主题)' }}</td></tr>
+    {% if row.spam %}<tr><th>备注</th><td>邮件服务器把这封信判为垃圾邮件。</td></tr>{% endif %}
+    {% if binding and binding.status == 'active' %}
+    <tr><th>转发</th><td>{{ row.forwarded|forward_label or '已绑定转发' }}</td></tr>
+    {% endif %}
+  </table>
+
+  {% if remote_images %}
+  <div class="banner">
+    <button type="button" id="load-images">显示外部图片</button>
+    <span class="hint">外部图片默认不加载，点击后经本站代取，发件人看不到你的 IP。</span>
+  </div>
+  {% endif %}
+  <div class="body">{{ body|safe }}</div>
+
+  {% set files = meta.attachments|rejectattr("inline")|list %}
+  {% if files %}
+  <h3>附件</h3>
+  <ul class="attachments">
+    {% for a in files %}
+    <li><a href="{{ base_url }}/att/{{ a.file }}" download>{{ a.filename }}</a> <span class="hint">{{ a.size|fmt_size }}</span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</article>
+{% endblock %}

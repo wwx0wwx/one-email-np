@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>{% block title %}{{ cfg.site_title }}{% endblock %}</title>
+<link rel="stylesheet" href="{{ asset('style.css') }}">
+<link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="{{ asset('favicon.svg') }}" alt="" width="20" height="20">{{ cfg.site_title }}</a>
+  <form class="open" method="get" action="/open">
+    <input name="name" placeholder="打开已有地址" autocomplete="off" spellcheck="false" required
+           pattern="{{ "[a-z0-9]{%d}"|format(cfg.name_len) }}">
+    <button type="submit">打开</button>
+  </form>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer>
+  邮件保留 {{ cfg.retention_days }} 天后自动删除 · 知道地址的人都能查看，请勿用于重要账号 ·
+  滥用投诉 <a href="mailto:{{ cfg.abuse_email }}">{{ cfg.abuse_email }}</a>
+</footer>
+<script src="{{ asset('app.js') }}"></script>
+</body>
+</html>

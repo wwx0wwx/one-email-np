@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}后台 · {{ cfg.site_title }}{% endblock %}
+{% block content %}
+<h1>后台</h1>
+<p class="stats">地址 {{ stats.addresses }} · 邮件 {{ stats.messages }}（{{ stats.bytes|fmt_size }}）· 未归档 {{ stats.unrouted }}
+  · 生效中的绑定 {{ stats.bindings }} · 今日转发 {{ stats.forwards_today }}</p>
+
+<h2>未归档的邮件 <span class="hint">发到本站没有生成过的地址，保留 {{ cfg.unrouted_retention_days }} 天</span></h2>
+{% if unrouted %}
+<table class="admin"><tbody>
+  {% for m in unrouted %}
+  <tr>
+    <td>{{ m.received_at|fmt_time }}</td>
+    <td>{{ m.from_addr }}</td>
+    <td><a href="/admin/unrouted/{{ m.id }}">{{ m.subject or '(无主题)' }}</a></td>
+    <td><form method="post" action="/admin/message/{{ m.id }}/delete"><button type="submit" class="danger small">删除</button></form></td>
+  </tr>
+  {% endfor %}
+</tbody></table>
+{% else %}<p class="empty">没有。</p>{% endif %}
+
+<h2>最近 100 个地址</h2>
+<table class="admin">
+  <thead><tr><th>地址</th><th>生成时间</th><th>邮件</th><th>绑定</th><th></th></tr></thead>
+  <tbody>
+  {% for a in addresses %}
+  <tr>
+    <td><a href="/{{ a.name }}">{{ a.name }}@{{ cfg.domain }}</a></td>
+    <td>{{ a.created_at|fmt_time }}</td>
+    <td>{{ a.n_messages }}</td>
+    <td>{% if a.email %}{{ a.email }}（{{ a.status|binding_label }}）{% endif %}</td>
+    <td><form method="post" action="/admin/address/{{ a.name }}/delete"><button type="submit" class="danger small">删除</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if bindings %}
+<h2>绑定</h2>
+<table class="admin">
+  <thead><tr><th>地址</th><th>转发到</th><th>状态</th><th>今日</th><th>失败次数</th></tr></thead>
+  <tbody>
+  {% for b in bindings %}
+  <tr><td>{{ b.name }}@{{ cfg.domain }}</td><td>{{ b.email }}</td><td>{{ b.status|binding_label }}</td>
+      <td>{{ b.forwarded_today }}</td><td>{{ b.failures }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

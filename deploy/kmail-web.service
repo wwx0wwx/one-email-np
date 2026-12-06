@@ -1,0 +1,31 @@
+[Unit]
+Description=One Mail 网站
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=kmail
+Group=kmail
+WorkingDirectory=/opt/kai-mail
+EnvironmentFile=/etc/kai-mail/env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/kai-mail/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8765
+Restart=always
+RestartSec=5
+
+# 只允许写数据目录
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/kai-mail
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ address }} · {{ cfg.site_title }}{% endblock %}
+{% block content %}
+<section class="addr">
+  <div class="addr-line"><span class="addr-text">{{ address }}</span>
+    <button type="button" data-copy="{{ address }}">复制</button></div>
+  <p class="hint">把这个地址填到需要的地方，邮件到达后会自动出现在下面。</p>
+</section>
+
+<section class="bind">
+  {% if binding and binding.status == 'active' %}
+    <p>已绑定转发到 <strong>{{ binding.email }}</strong>，邮件同时保留在网页上。</p>
+    <form method="post" action="/{{ name }}/unbind"><button type="submit" class="danger">解除绑定</button></form>
+    <form method="post" action="/{{ name }}/bind" class="inline">
+      <input type="email" name="email" placeholder="更换为另一个邮箱" required autocomplete="off">
+      <button type="submit">更换</button>
+    </form>
+    <p class="hint">更换需要到现绑定的邮箱点确认链接。</p>
+  {% elif binding and binding.status == 'pending' %}
+    <p>等待确认：我们给 <strong>{{ binding.email }}</strong> 发了确认邮件，点开其中的链接后才会开始转发。</p>
+    <form method="post" action="/{{ name }}/bind" class="inline">
+      <input type="email" name="email" value="{{ binding.email }}" required autocomplete="off">
+      <button type="submit">重新发送</button>
+    </form>
+  {% elif binding and binding.status == 'unbinding' %}
+    <p>正在解除对 <strong>{{ binding.email }}</strong> 的绑定，请到那个邮箱点开确认链接。</p>
+  {% else %}
+    <form method="post" action="/{{ name }}/bind" class="inline">
+      <input type="email" name="email" placeholder="你的邮箱（选填）" required autocomplete="off">
+      <button type="submit">绑定并转发</button>
+    </form>
+    <p class="hint">填写后会收到一封确认邮件，点击后生效。每个绑定每天最多转发 100 封。</p>
+  {% endif %}
+</section>
+
+<section class="list">
+  <div class="list-head"><h2>收件箱 <span id="count">{{ total }}</span></h2><span id="status" class="hint"></span></div>
+  <table id="messages"><tbody>
+    {% for m in messages %}
+    <tr id="m-{{ m.id }}" class="msg">
+      <td class="time">{{ m.received_at|fmt_time }}</td>
+      <td class="from" title="{{ m.from_addr }}">{{ m.from_name or m.from_addr }}</td>
+      <td class="subject"><a href="/{{ name }}/{{ m.id }}">{{ m.subject or '(无主题)' }}</a
+        >{% if m.n_attachments %}<span class="fwd">含附件</span>{% endif
+        %}{% if m.spam %}<span class="fwd">被判为垃圾邮件</span>{% endif
+        %}{% if m.forwarded %}<span class="fwd">{{ m.forwarded|forward_label }}</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody></table>
+  <p id="empty" class="empty" {% if messages %}hidden{% endif %}>还没有收到邮件，页面会自动刷新。</p>
+</section>
+<div id="data" data-name="{{ name }}" data-last="{{ messages[0].id if messages else 0 }}"></div>
+{% endblock %}

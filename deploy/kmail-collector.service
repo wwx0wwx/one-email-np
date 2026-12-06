@@ -1,0 +1,31 @@
+[Unit]
+Description=One Mail 收信程序（从汇聚邮箱取信、归档、转发）
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=kmail
+Group=kmail
+WorkingDirectory=/opt/kai-mail
+EnvironmentFile=/etc/kai-mail/env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/kai-mail/.venv/bin/python -m app.collector
+Restart=always
+RestartSec=10
+
+# 只允许写数据目录
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/kai-mail
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

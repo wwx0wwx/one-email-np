@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>点一下，得到一个临时邮箱</h1>
+  <p>地址形如 <code>*********@{{ cfg.domain }}</code>。发到这个地址的邮件会直接显示在网页上，保留 {{ cfg.retention_days }} 天。</p>
+  <form method="post" action="/new"><button class="primary" type="submit">生成新邮箱</button></form>
+  {% if missing %}<p class="error">地址 {{ missing }} 还没有生成过。</p>{% endif %}
+</section>
+
+<section class="how">
+  <h2>使用方法</h2>
+  <ol>
+    <li>生成地址，复制走。</li>
+    <li>拿去注册网站、接收验证码。</li>
+    <li>回到 <code>{{ cfg.site_origin.split("//")[-1] }}/{{ "{地址}" }}</code> 看信，页面每 5 秒自动刷新。</li>
+    <li>想让邮件同时寄到自己的邮箱，在地址页面填写邮箱，再到那个邮箱点开确认链接。</li>
+  </ol>
+  <p class="warn">注意：知道地址的人都能看到这个地址收到的邮件，请不要用它接收重要的账号或隐私内容。</p>
+</section>
+{% endblock %}
